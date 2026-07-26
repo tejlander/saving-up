@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saving Up! — MoneySmarts 4-7 · Lesson 12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+/* ============================================================================
+   Saving Up! — MoneySmarts 4-7 · Lesson 12 · v2.0
+   Delayed-gratification sim: earn → resist temptations / cover needs → reach goal.
+   House style matches Lesson 11 (navy/aqua, Arial Rounded MT, no-scroll shell).
+   ========================================================================== */
+:root{
+  --navy:#2C2F91; --navy-dark:#20226b;
+  --aqua:#22ABE2; --aqua-dark:#1a86b3;
+  --ink:#243042; --bg:#e8edf5; --card:#fff; --grey:#9aa4b2;
+  --good:#2a8f46; --good-dark:#1a5e2c;
+  --warm:#d97010; --warm-dark:#904a08;
+  --font:'Arial Rounded MT Bold','Varela Round','Nunito',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;min-height:100dvh;-webkit-tap-highlight-color:transparent;}
+#app{flex:1;display:flex;flex-direction:column;width:100%;max-width:1180px;margin:0 auto;background:var(--bg);min-height:100dvh;position:relative;overflow:hidden;}
+
+/* ── header ─────────────────────────────────────────────────────────────── */
+.hdr{background:var(--navy);padding:clamp(6px,1.3vw,11px) clamp(12px,2.6vw,22px);display:flex;align-items:center;gap:clamp(8px,2vw,14px);flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.18);z-index:20;}
+.hdr .logo{height:clamp(28px,4.2vw,46px);width:auto;flex-shrink:0;display:block;}
+.hdr .title{color:#fff;font-weight:800;flex:1;text-align:center;font-size:clamp(13px,2.1vw,20px);}
+.hdr .prog{color:#fff;background:var(--aqua);border-radius:20px;padding:4px clamp(9px,1.8vw,15px);font-size:clamp(10px,1.5vw,14px);font-weight:800;white-space:nowrap;}
+.ctrl{background:rgba(255,255,255,.16);color:#fff;border:none;border-radius:10px;padding:6px clamp(8px,1.6vw,12px);font-family:inherit;font-weight:800;font-size:clamp(12px,1.7vw,15px);cursor:pointer;flex-shrink:0;min-height:40px;min-width:40px;transition:background .15s;}
+.ctrl:hover{background:rgba(255,255,255,.30);}.ctrl:active{transform:translateY(1px);}
+
+/* ── screens & shared ──────────────────────────────────────────────────── */
+.screen{display:none;flex:1;flex-direction:column;min-height:0;}
+.screen.active{display:flex;}
+.body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:clamp(10px,2vw,22px);gap:clamp(9px,1.5vw,15px);text-align:center;min-height:0;overflow:auto;}
+.btn{font-family:inherit;font-weight:800;border:none;cursor:pointer;color:#fff;border-radius:16px;padding:clamp(11px,1.7vw,16px) clamp(18px,3vw,38px);font-size:clamp(15px,2.1vw,22px);transition:transform .1s,box-shadow .1s;min-height:52px;}
+.btn:active{transform:translateY(2px);}
+.btn-primary{background:var(--aqua);box-shadow:0 5px 0 var(--aqua-dark);}
+.btn-primary:active{box-shadow:0 2px 0 var(--aqua-dark);}
+.btn-good{background:var(--good);box-shadow:0 5px 0 var(--good-dark);}
+.btn-good:active{box-shadow:0 2px 0 var(--good-dark);}
+.btn-warm{background:var(--warm);box-shadow:0 5px 0 var(--warm-dark);}
+.btn-warm:active{box-shadow:0 2px 0 var(--warm-dark);}
+.btn-navy{background:var(--navy);box-shadow:0 5px 0 var(--navy-dark);}
+.btn-ghost{background:#eef1f7;color:var(--navy);box-shadow:0 5px 0 #c7cfdd;}
+.btn-ghost:active{box-shadow:0 2px 0 #c7cfdd;}
+.btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 5px 0 rgba(0,0,0,.15);}
+h1{color:var(--navy);font-size:clamp(23px,4.4vw,44px);line-height:1.1;}
+h2{color:var(--navy);font-size:clamp(18px,3vw,29px);line-height:1.16;}
+.lead{color:#3a4557;font-size:clamp(14px,2vw,20px);line-height:1.38;max-width:640px;}
+.hint-line{color:#5b6675;font-size:clamp(13px,1.7vw,17px);font-weight:700;}
+
+/* ── coins / money chips ───────────────────────────────────────────────── */
+.coins{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;}
+.coins img{height:clamp(30px,5vw,50px);width:auto;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28));}
+.money-chip{background:var(--navy);color:#fff;border-radius:14px;font-weight:800;padding:5px 16px;font-size:clamp(17px,2.8vw,28px);}
+
+/* ── stars ─────────────────────────────────────────────────────────────── */
+.starbar{display:inline-flex;align-items:center;gap:7px;background:var(--navy);border-radius:22px;padding:5px clamp(10px,1.8vw,15px);box-shadow:0 2px 8px rgba(0,0,0,.22);}
+.starbar .slbl{color:#fff;font-weight:800;font-size:clamp(12px,1.7vw,16px);white-space:nowrap;}
+.star{height:clamp(30px,4.4vw,40px);width:auto;object-fit:contain;transition:transform .32s cubic-bezier(.2,1.4,.4,1),opacity .3s,filter .3s;}
+.star.enter{opacity:0;transform:scale(.15);}
+.star.grey{filter:grayscale(1) brightness(1.35) drop-shadow(0 1px 1px rgba(0,0,0,.3));}
+.star.lit{filter:drop-shadow(0 0 6px rgba(255,190,0,.95));}
+.star.pop{transform:scale(1.5);}
+.star.big{height:clamp(52px,9vw,80px);}
+
+/* ── generic stage shell (locked to art ratio, no scroll) ──────────────── */
+.stagewrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:clamp(5px,1.1vw,10px) clamp(6px,1.4vw,12px) clamp(6px,1.4vw,12px);}
+.stage-top{flex-shrink:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;}
+.stage-badge{background:#fff;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.1);padding:5px 14px;font-weight:800;color:var(--navy);font-size:clamp(12px,1.7vw,16px);}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#c9d6e2;border-radius:20px;overflow:hidden;padding:5px;}
+.world{position:relative;aspect-ratio:1376/768;height:100%;max-width:100%;border-radius:16px;overflow:hidden;background:#cfe0ef center/cover no-repeat;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);}
+.world video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.world::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,0) 30%,rgba(20,25,60,.08));pointer-events:none;z-index:2;}
+.world.dim::before{content:'';position:absolute;inset:0;background:rgba(20,25,70,.30);z-index:2;pointer-events:none;}
+
+/* character standing on a scene */
+.scene-char{position:absolute;bottom:1%;height:62%;z-index:3;}
+.scene-char img{height:100%;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 8px 8px rgba(0,0,0,.20));}
+
+/* framed white showcard for any item/goal (avoids fighting scene perspective) */
+.showcard{position:absolute;background:rgba(255,255,255,.97);border:5px solid var(--navy);border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:4%;z-index:4;transition:transform .3s,box-shadow .3s;}
+.showcard img{width:100%;height:100%;object-fit:contain;}
+.showcard.claimed{box-shadow:0 0 0 6px rgba(255,214,79,.7),0 6px 16px rgba(0,0,0,.28);transform:scale(1.08);}
+.showlabel{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:5;pointer-events:none;}
+.item-name{font-weight:800;color:#fff;background:var(--navy);border-radius:10px;padding:3px 12px;font-size:clamp(11px,1.7vw,17px);box-shadow:0 2px 5px rgba(0,0,0,.25);text-align:center;max-width:52vw;}
+.price-tag{background:#fff2c4;border:3px solid #e0a92e;border-radius:12px;padding:2px 14px;font-weight:900;color:#7a5a10;font-size:clamp(14px,2.2vw,21px);box-shadow:0 2px 5px rgba(0,0,0,.18);}
+
+/* high-street backdrop drives the hub / temptation / win scenes */
+#hubWorld,#evWorld,#winWorld{background-image:url("High_Street.webp");}
+/* hub goal card on the toy-shop pedestal (right) + thinking character (mid) */
+.hub-goal{left:71.5%;top:47%;transform:translate(-50%,-50%);width:30%;aspect-ratio:1/1;padding:3%;}
+.hub-goal-label{left:71.5%;top:10%;transform:translateX(-50%);}
+.hub-char{left:41%;height:56%;}
+
+/* temptation want card (centre-left over Sweet Street) */
+.want-card{left:33%;top:48%;transform:translate(-50%,-50%);width:34%;aspect-ratio:1/1;padding:3.5%;}
+.want-label{left:33%;top:6%;transform:translateX(-50%);}
+.want-char{left:66%;height:58%;}
+/* both neutral poses face right by default; flip so the character faces the temptation on their left */
+#evCharImg{transform:scaleX(-1);}
+
+/* ── wash-up overlay ───────────────────────────────────────────────────── */
+.wash-overlay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 0 4%;z-index:4;}
+.wash-btn{font-family:inherit;font-weight:800;border:none;cursor:pointer;color:#fff;border-radius:18px;padding:clamp(12px,2vw,18px) clamp(22px,4vw,40px);font-size:clamp(15px,2.4vw,24px);background:var(--good);box-shadow:0 6px 0 var(--good-dark);transition:transform .1s,box-shadow .1s;}
+.wash-btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--good-dark);}
+.wash-btn:disabled{opacity:.6;cursor:default;}
+/* coin that flies from the sink across into the side savings tin (positioned via JS) */
+.flycoin2{position:absolute;height:clamp(30px,5vw,52px);width:auto;z-index:30;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4));}
+
+/* ── kitchen: video + side savings-tin panel ───────────────────────────── */
+.kmain{flex:1;min-height:0;display:flex;gap:10px;padding:0 clamp(6px,1.4vw,12px);}
+.tinpanel{flex:0 0 clamp(118px,17vw,205px);background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1vw,9px);padding:clamp(8px,1.4vw,14px);}
+.tinpanel .tp-head{font-weight:800;color:var(--navy);font-size:clamp(12px,1.6vw,16px);}
+.tinpanel .tp-tin{width:82%;max-height:42%;height:auto;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18));}
+.tinpanel .tp-total{font-size:clamp(20px,3vw,30px);font-weight:900;color:var(--navy);}
+.tinpanel .tp-goal{font-size:clamp(11px,1.5vw,14px);font-weight:700;color:#5b6675;}
+.tinpanel .track{width:100%;}
+
+/* ── savings tracker (kitchen + event) ─────────────────────────────────── */
+.tracker{background:#fff;border-radius:14px;box-shadow:0 3px 12px rgba(0,0,0,.12);display:flex;align-items:center;gap:clamp(8px,1.6vw,14px);padding:8px clamp(10px,1.8vw,16px);flex-shrink:0;flex-wrap:wrap;justify-content:center;}
+.tracker .tin{height:clamp(34px,5vw,52px);width:auto;flex-shrink:0;}
+.tracker .tk-mid{display:flex;flex-direction:column;gap:4px;flex:1;min-width:150px;}
+.tracker .tk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.tracker .tk-total{font-size:clamp(17px,2.6vw,25px);font-weight:900;color:var(--navy);}
+.tracker .tk-goal{font-size:clamp(11px,1.5vw,14px);font-weight:700;color:#5b6675;}
+.track{width:100%;height:15px;border-radius:9px;background:#eef1f9;border:2px solid #d9e0ee;position:relative;overflow:hidden;}
+.track .fill{height:100%;background:linear-gradient(90deg,var(--aqua),var(--good));border-radius:9px 0 0 9px;transition:width .5s cubic-bezier(.2,1,.4,1);width:0%;}
+.track .ticks{position:absolute;inset:0;display:flex;}
+.track .ticks i{flex:1;border-right:2px solid rgba(255,255,255,.85);}
+.track .ticks i:last-child{border-right:none;}
+
+/* ── control strip (prompt + actions) ──────────────────────────────────── */
+.control{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.2vw,11px);padding:clamp(4px,1vw,8px) clamp(8px,2vw,16px);}
+.control .prompt{font-weight:800;color:var(--navy);font-size:clamp(14px,2vw,20px);line-height:1.25;max-width:760px;}
+.actions{display:flex;gap:clamp(10px,2vw,18px);justify-content:center;align-items:stretch;flex-wrap:wrap;}
+/* need option cards (choose one) */
+.optcard{background:#fff;border:4px solid var(--navy);border-radius:16px;cursor:pointer;box-shadow:0 5px 0 var(--navy-dark);transition:transform .1s,box-shadow .1s,background .15s;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 12px;min-width:clamp(96px,15vw,140px);}
+.optcard:hover{background:#f3f7ff;}
+.optcard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--navy-dark);}
+.optcard img{height:clamp(58px,10vw,104px);width:auto;max-width:100%;object-fit:contain;}
+.optcard .on{font-weight:800;color:var(--navy);font-size:clamp(12px,1.7vw,16px);}
+.optcard .op{background:#fff2c4;border:2px solid #e0a92e;border-radius:9px;padding:1px 10px;font-weight:900;color:#7a5a10;font-size:clamp(12px,1.8vw,17px);}
+
+/* toast */
+.toast{position:absolute;left:50%;top:7%;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:800;border-radius:14px;padding:10px 18px;font-size:clamp(13px,1.9vw,18px);box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:15;max-width:86%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.toast.show{opacity:1;}
+
+/* ── reflection ────────────────────────────────────────────────────────── */
+.reflect-card{background:#fff;border-radius:20px;box-shadow:0 6px 22px rgba(0,0,0,.14);padding:clamp(14px,2.4vw,26px);max-width:720px;width:100%;display:flex;flex-direction:column;gap:clamp(9px,1.6vw,15px);align-items:center;}
+.big-weeks{font-size:clamp(30px,6vw,58px);font-weight:900;color:var(--navy);line-height:1;}
+.reflect-row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(14px,2vw,19px);flex-wrap:wrap;justify-content:center;}
+.reflect-row.bad{color:var(--warm);}
+.reflect-row.ok{color:var(--good);}
+.reflect-row.neutral{color:#5b6675;}
+.fritter{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;}
+.fritter .fi{width:clamp(44px,7vw,60px);height:clamp(44px,7vw,60px);border-radius:10px;background:#f4f2ee;border:2px solid #e3ddd2;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:3px;}
+.fritter .fi img{max-width:100%;max-height:100%;object-fit:contain;}
+.reflect-char{height:clamp(90px,15vw,160px);width:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2));}
+.end-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:2px;}
+
+/* ── title ─────────────────────────────────────────────────────────────── */
+#title .body{background:radial-gradient(120% 120% at 50% 0,#eaf4fb,#e8edf5 70%);}
+.title-visual{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,3vw,40px);flex-wrap:wrap;}
+.title-visual .tchar{height:clamp(120px,17vw,210px);width:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2));}
+#titleHero{max-height:clamp(150px,32vh,340px);max-width:min(92%,760px);width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18));}
+#title .how{background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.1);padding:12px 18px;max-width:660px;display:flex;flex-direction:column;gap:7px;}
+#title .how .hr{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--ink);font-size:clamp(13px,1.9vw,18px);justify-content:center;flex-wrap:wrap;}
+#title .pair{background:#e6f5fc;border-left:5px solid var(--aqua);border-radius:12px;padding:9px 14px;font-weight:700;color:#28576b;max-width:580px;font-size:clamp(12px,1.8vw,17px);}
+
+/* ── calendar interstitial ─────────────────────────────────────────────── */
+#cal .world{background:#f4f4f2;}
+#cal .cal-note{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:800;border-radius:14px;padding:8px 18px;font-size:clamp(14px,2.1vw,20px);z-index:4;box-shadow:0 4px 12px rgba(0,0,0,.25);}
+
+/* ── footer ────────────────────────────────────────────────────────────── */
+.footer{background:var(--navy);color:rgba(255,255,255,.72);font-size:11px;text-align:center;padding:6px;flex-shrink:0;}
+
+/* ── portrait ──────────────────────────────────────────────────────────── */
+@media (max-aspect-ratio:1/1){
+  .stage{flex:0 0 auto;width:100%;aspect-ratio:1376/768;min-height:0;}
+  .world{width:100%;height:100%;max-width:none;}
+  .title-visual .tchar{height:clamp(100px,26vw,170px);}
+  .kmain{flex-direction:column;}
+  .tinpanel{flex:0 0 auto;flex-direction:row;flex-wrap:wrap;justify-content:center;}
+  .tinpanel .tp-head{flex:1 1 100%;}
+  .tinpanel .tp-tin{width:auto;height:clamp(36px,9vw,52px);max-height:none;}
+  .tinpanel .track{flex:1 1 100%;order:5;}
+}
+@media (max-width:540px){ .hdr .title{font-size:12px;} .btn{padding:11px 15px;font-size:15px;} }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="hdr">
+    <img class="logo" id="hdrLogo" alt="Tykeoons">
+    <div class="title">Saving Up!</div>
+    <div class="prog">MoneySmarts 4-7 · L12</div>
+    <button class="ctrl" id="muteBtn" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+    <button class="ctrl" id="resetBtn" title="Start over" aria-label="Start over">↺ Reset</button>
+  </header>
+
+  <!-- TITLE -->
+  <section class="screen active" id="title">
+    <div class="body">
+      <h1>Saving Up!</h1>
+      <div class="title-visual" id="titlePoses">
+        <img class="tchar" id="titleZia" alt="Zia">
+        <img class="tchar" id="titleDev" alt="Dev">
+      </div>
+      <img id="titleHero" alt="Saving up" style="display:none;">
+
+      <div class="how">
+        <div class="hr">Each week, help earn pocket money by doing the washing up.</div>
+        <div class="hr">Along the way, shops will try to tempt you! <b>Spend, or save for your goal?</b></div>
+        <div class="hr">Reach your goal toy before <b>10 weeks</b> are up.</div>
+      </div>
+      <div class="pair">Partner 1: make the choices. Partner 2: keep the running total on your whiteboard!</div>
+      <button class="btn btn-primary" id="startBtn">Start with Zia ➜</button>
+    </div>
+  </section>
+
+  <!-- HUB / GOAL REVEAL (high street) -->
+  <section class="screen" id="hub">
+    <div class="stagewrap">
+      <div class="stage-top"><span class="stage-badge" id="hubBadge">Zia's turn</span></div>
+      <div class="stage">
+        <div class="world" id="hubWorld">
+          <div class="showlabel hub-goal-label">
+            <span class="item-name" id="hubGoalName">Super Racers 5-pack</span>
+            <span class="price-tag" id="hubGoalPrice">£10</span>
+          </div>
+          <div class="showcard hub-goal"><img id="hubGoalImg" alt="goal"></div>
+          <div class="scene-char hub-char"><img id="hubCharImg" alt="character"></div>
+        </div>
+      </div>
+      <div class="control">
+        <div class="prompt" id="hubPrompt">Zia wants the Super Racers 5-pack. It costs £10, and she earns £2 a week. Can she save up without getting distracted?</div>
+        <button class="btn btn-primary" id="hubGoBtn">Let's start saving ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDAR interstitial -->
+  <section class="screen" id="cal">
+    <div class="stagewrap">
+      <div class="stage-top"><span class="stage-badge" id="calBadge">A week goes by…</span></div>
+      <div class="stage">
+        <div class="world">
+          <video id="calVideo" muted playsinline></video>
+          <div class="cal-note" id="calNote">A whole week passes…</div>
+        </div>
+      </div>
+      <div class="control"><button class="btn btn-ghost" id="calSkip">Next week ➜</button></div>
+    </div>
+  </section>
+
+  <!-- KITCHEN (earn) -->
+  <section class="screen" id="kitchen">
+    <div class="stagewrap">
+      <div class="stage-top">
+        <span class="stage-badge" id="weekBadge">Week 1 of 10</span>
+        <span class="stage-badge" id="charBadge">You are Zia</span>
+      </div>
+      <div class="kmain">
+        <div class="stage">
+          <div class="world" id="kWorld">
+            <div class="toast" id="kToast"></div>
+            <video id="washVideo" muted playsinline loop></video>
+            <div class="wash-overlay" id="washOverlay"><button class="wash-btn" id="washBtn">🧽 Do the washing up!</button></div>
+          </div>
+        </div>
+        <aside class="tinpanel">
+          <div class="tp-head">Savings tin</div>
+          <img class="tp-tin" id="tinAnchor" data-tin alt="savings tin">
+          <div class="tp-total" data-total>£0</div>
+          <div class="track"><div class="fill" data-fill></div><div class="ticks" data-ticks></div></div>
+          <div class="tp-goal" data-goal>Goal: £10</div>
+        </aside>
+      </div>
+      <div class="control" id="kControl"></div>
+    </div>
+  </section>
+
+  <!-- EVENT (want / need) -->
+  <section class="screen" id="event">
+    <div class="stagewrap">
+      <div class="stage-top">
+        <span class="stage-badge" id="evWeekBadge">Week 1 of 10</span>
+        <span class="stage-badge" id="evCharBadge">You are Zia</span>
+      </div>
+      <div class="stage">
+        <div class="world dim" id="evWorld">
+          <div class="toast" id="evToast"></div>
+          <div class="showlabel want-label" id="evWantLabel" style="display:none">
+            <span class="item-name" id="evWantName"></span>
+            <span class="price-tag" id="evWantPrice"></span>
+          </div>
+          <div class="showcard want-card" id="evWantCard" style="display:none"><img id="evWantImg" alt="temptation"></div>
+          <div class="scene-char want-char"><img id="evCharImg" alt="character"></div>
+        </div>
+      </div>
+      <div class="tracker" id="eTracker">
+        <img class="tin" alt="savings tin" data-tin>
+        <div class="tk-mid">
+          <div class="tk-row"><span class="tk-total" data-total>£0</span><span class="tk-goal" data-goal>Goal: £10</span></div>
+          <div class="track"><div class="fill" data-fill></div><div class="ticks" data-ticks></div></div>
+        </div>
+      </div>
+      <div class="control">
+        <div class="prompt" id="evPrompt"></div>
+        <div class="actions" id="evActions"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WIN (celebration at the shop) -->
+  <section class="screen" id="win">
+    <div class="stagewrap">
+      <div class="stage-top">
+        <span class="stage-badge" id="winBadge">You did it!</span>
+        <div class="starbar"><span class="slbl">Goal reached:</span><img class="star grey enter" id="winStar" alt="star"></div>
+      </div>
+      <div class="stage">
+        <div class="world" id="winWorld">
+          <div class="showlabel hub-goal-label">
+            <span class="item-name" id="winGoalName">Super Racers 5-pack</span>
+            <span class="price-tag" id="winGoalPrice">£10</span>
+          </div>
+          <div class="showcard hub-goal" id="winGoalCard"><img id="winGoalImg" alt="goal"></div>
+          <div class="scene-char hub-char"><img id="winCharImg" alt="character"></div>
+        </div>
+      </div>
+      <div class="control">
+        <div class="prompt" id="winPrompt">It took Zia 6 weeks to save £10!</div>
+        <button class="btn btn-primary" id="winGoBtn">See how you did ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REFLECTION -->
+  <section class="screen" id="reflect">
+    <div class="body">
+      <div class="reflect-card">
+        <img class="reflect-char" id="reflectChar" alt="character">
+        <h2 id="reflectTitle">You reached your goal!</h2>
+        <div class="big-weeks" id="reflectWeeks">6 weeks</div>
+        <div class="reflect-row bad" id="reflectBad" style="display:none"></div>
+        <div class="fritter" id="reflectFritter"></div>
+        <div class="reflect-row neutral" id="reflectNeed" style="display:none"></div>
+        <div class="reflect-row ok" id="reflectOk" style="display:none"></div>
+        <div class="end-btns" id="reflectBtns"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">MoneySmarts® 4-7 · Lesson 12 — What happens when we save? · <span id="buildTag">Interactive v2.0</span></footer>
+</div>
+
+<script>
+/* ===== ASSET HELPERS ===== */
+const A=name=>encodeURI(name);
+function money(p){if(p<100)return p+'p';if(p%100===0)return '£'+(p/100);return '£'+Math.floor(p/100)+'.50';}
+
+/* ===== CHARACTER CONFIG ===== */
+const CHAR={
+  Zia:{name:'Zia',weekly:200,goal:1000,itemName:'Super Racers 5-pack',
+       goalImg:'Zia_Goal_Item.webp',video:'Zia_Washing_Up.mp4',poster:'Zia_Washing_Up_Poster.webp',
+       neutral:'Zia_Neutral.webp',excited:'Zia_Excited.webp',dejected:'Zia_Dejected.webp',thinking:'Zia_Thinking.webp',
+       coin:'Coin_2pound.webp',coinLabel:'£2',
+       needPool:['birthday','bottle','wristband'],needCount:2,needMin:2,needMax:7},
+  Dev:{name:'Dev',weekly:50,goal:250,itemName:'Brick Buddies mystery box',
+       goalImg:'Dev_Goal_Item.webp',video:'Dev_Washing_Up.mp4',poster:'Dev_Washing_Up_Poster.webp',
+       neutral:'Dev_Neutral.webp',excited:'Dev_Excited.webp',dejected:'Dev_Dejected.webp',thinking:'Dev_Thinking.webp',
+       coin:'Coin_50p.webp',coinLabel:'50p',
+       needPool:['wristband'],needCount:1,needMin:2,needMax:4}
+};
+
+/* ===== WANT INVENTORY (price in pence) ===== */
+const WANTS=[
+  {id:'bouncyball',name:'Bouncy ball',price:50,img:'it_bouncyball.webp'},
+  {id:'sticker',name:'Sticker sheet',price:50,img:'it_sticker.webp'},
+  {id:'badge',name:'Badge',price:50,img:'it_badge.webp'},
+  {id:'eraser',name:'Sparkle eraser',price:50,img:'it_eraser.webp'},
+  {id:'marbles',name:'Marbles',price:50,img:'it_marbles.webp'},
+  {id:'comic',name:'Comic',price:100,img:'it_comic.webp'},
+  {id:'cookie',name:'Cookie',price:100,img:'it_cookie.webp'},
+  {id:'bubbles',name:'Bubble mixture',price:100,img:'it_bubbles.webp'},
+  {id:'keyring',name:'Keyring',price:100,img:'it_keyring.webp'},
+  {id:'toycar',name:'Toy car',price:100,img:'it_toycar.webp'},
+  {id:'yoyo',name:'Yo-yo',price:100,img:'it_yoyo.webp'},
+  {id:'comicannual',name:'Comic annual',price:150,img:'it_comicannual.webp'},
+  {id:'jigsaw',name:'Mini jigsaw',price:150,img:'it_jigsaw.webp'},
+  {id:'hairclip',name:'Hair clips',price:150,img:'it_hairclip.webp'},
+  {id:'spintop',name:'Spinning top',price:150,img:'it_spintop.webp'},
+  {id:'glowsticks',name:'Glow sticks',price:200,img:'it_glowsticks.webp'},
+  {id:'stickeralbum',name:'Sticker album',price:200,img:'it_stickeralbum.webp'},
+  {id:'kaleidoscope',name:'Kaleidoscope',price:200,img:'it_kaleidoscope.webp'},
+  {id:'icecream',name:'Ice cream',price:200,img:'it_icecream.webp'},
+  {id:'craftkit',name:'Craft kit',price:250,img:'it_craftkit.webp'},
+  {id:'paintset',name:'Paint set',price:300,img:'it_paintset.webp'},
+  {id:'skippingrope',name:'Skipping rope',price:300,img:'it_skippingrope.webp'},
+  {id:'softtoy',name:'Soft toy',price:300,img:'it_softtoy.webp'},
+  {id:'boardgame',name:'Board game',price:400,img:'it_boardgame.webp'},
+  {id:'largecraftkit',name:'Big craft kit',price:400,img:'it_largecraftkit.webp'},
+  {id:'largesofttoy',name:'Big soft toy',price:500,img:'it_largesofttoy.webp'},
+  {id:'pinball',name:'Pinball game',price:600,img:'it_pinball.webp'},
+  {id:'rccar',name:'R/C car',price:800,img:'it_rccar.webp'}
+];
+
+/* ===== NEED SCENARIOS ===== */
+const NEEDS={
+  birthday:{title:"It's your friend's birthday party!",prompt:"You need to bring a present. Which will you buy?",
+    options:[{name:'Small present',price:200,img:'need_gift_small.webp'},{name:'Medium present',price:300,img:'need_gift_medium.webp'},{name:'Big present',price:400,img:'need_gift_large.webp'}]},
+  bottle:{title:"Oh no — your water bottle has cracked!",prompt:"You need a new one for school. Pick one:",
+    options:[{name:'Plain bottle',price:100,img:'need_bottle_plain.webp'},{name:'Patterned bottle',price:200,img:'need_bottle_patterned.webp'},{name:'Sports bottle',price:300,img:'need_bottle_sports.webp'}]},
+  wristband:{title:"It's non-uniform day!",prompt:"Everyone brings £1 for charity.",fixed:true,price:100,img:'need_wristband.webp'}
+};
+
+/* ===== SOUND ===== */
+const SND={};
+function loadSnd(k,f){try{const a=new Audio(A(f));a.preload='auto';SND[k]=a;}catch(e){}}
+function play(k){if(S.muted)return;const a=SND[k];if(!a)return;try{a.currentTime=0;a.play().catch(()=>{});}catch(e){}}
+function stopSnd(k){const a=SND[k];if(!a)return;try{a.pause();a.currentTime=0;}catch(e){}}
+
+/* ===== STATE ===== */
+const CAP=10, WASH_MS=4200, COIN_FLY_MS=1500;
+const S={round:0,char:'Zia',savings:0,week:0,schedule:{},lastWantId:null,
+         wantsBought:[],needsPaid:[],busy:false,muted:false};
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+const cfg=()=>CHAR[S.char];
+
+/* ===== TRACKERS (kitchen + event share markup via data-attrs) ===== */
+function renderTrackers(){
+  const c=cfg();
+  document.querySelectorAll('[data-tin]').forEach(el=>el.src=A('Coin_Tin.webp'));
+  document.querySelectorAll('[data-total]').forEach(el=>el.textContent=money(S.savings));
+  document.querySelectorAll('[data-goal]').forEach(el=>el.textContent='Goal: '+money(c.goal));
+  document.querySelectorAll('[data-fill]').forEach(el=>el.style.width=Math.min(100,(S.savings/c.goal)*100)+'%');
+  const ticksN=Math.max(1,Math.round(c.goal/c.weekly));
+  document.querySelectorAll('[data-ticks]').forEach(w=>{if(w.childElementCount!==ticksN){w.innerHTML='';for(let i=0;i<ticksN;i++)w.append(document.createElement('i'));}});
+}
+function setWeekBadges(){
+  $('weekBadge').textContent=`Week ${S.week} of ${CAP}`;
+  $('evWeekBadge').textContent=`Week ${S.week} of ${CAP}`;
+  $('charBadge').textContent='You are '+cfg().name;
+  $('evCharBadge').textContent='You are '+cfg().name;
+}
+
+/* ===== SCHEDULE (which weeks are needs) ===== */
+function buildSchedule(){
+  const c=cfg();const sched={};
+  const weeks=[];for(let w=c.needMin;w<=c.needMax;w++)weeks.push(w);
+  // shuffle
+  for(let i=weeks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[weeks[i],weeks[j]]=[weeks[j],weeks[i]];}
+  const pool=c.needPool.slice();
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const chosen=weeks.slice(0,Math.min(c.needCount,weeks.length));
+  chosen.forEach((wk,i)=>{sched[wk]={type:'need',key:pool[i%pool.length]};});
+  return sched;
+}
+
+/* ===== ROUND START ===== */
+function startRound(charKey){
+  S.char=charKey;S.savings=0;S.week=0;S.lastWantId=null;
+  S.wantsBought=[];S.needsPaid=[];S.busy=false;S.schedule=buildSchedule();
+  const c=cfg();
+  // hub
+  $('hubBadge').textContent=c.name+"'s turn";
+  $('hubCharImg').src=A(c.thinking);
+  $('hubGoalImg').src=A(c.goalImg);
+  $('hubGoalName').textContent=c.itemName;
+  $('hubGoalPrice').textContent=money(c.goal);
+  $('hubPrompt').innerHTML=`${c.name} wants the ${c.itemName}. It costs ${money(c.goal)}, and ${charKey==='Zia'?'she':'he'} earns ${c.coinLabel} a week.<br>Can ${charKey==='Zia'?'she':'he'} save up without getting distracted?`;
+  renderTrackers();setWeekBadges();
+  show('hub');
+}
+
+/* ===== WEEK FLOW ===== */
+function beginWeek(){
+  S.week++;
+  setWeekBadges();
+  if(S.week===1) goKitchen();
+  else goCalendar();
+}
+function goCalendar(){
+  const v=$('calVideo');
+  v.src=A('Calendar.mp4');v.playbackRate=1.6;v.currentTime=0;
+  $('calNote').textContent=`Week ${S.week} begins…`;
+  show('cal');
+  const done=()=>{v.removeEventListener('ended',done);goKitchen();};
+  v.addEventListener('ended',done);
+  v.play().catch(()=>{});
+}
+function goKitchen(){
+  const c=cfg();S.busy=false;
+  const v=$('washVideo');
+  v.src=A(c.video);v.poster=A(c.poster);v.pause();v.currentTime=0;
+  renderTrackers();setWeekBadges();
+  const ctl=$('kControl');ctl.innerHTML='';
+  const note=document.createElement('div');note.className='prompt';
+  note.textContent=`It's washing-up time! ${c.name} earns ${c.coinLabel} for helping out.`;
+  ctl.append(note);
+  $('washBtn').disabled=false;$('washBtn').textContent='🧽 Do the washing up!';
+  show('kitchen');
+}
+function washUp(){
+  if(S.busy)return;S.busy=true;
+  const c=cfg();
+  $('washBtn').disabled=true;
+  const v=$('washVideo');v.currentTime=0;v.play().catch(()=>{});
+  play('washing');
+  setTimeout(()=>{
+    v.pause();stopSnd('washing');
+    // coin sails from the sink across into the side savings tin, THEN clinks in
+    flyCoinToTin(A(c.coin),()=>{
+      play('coins');
+      S.savings+=c.weekly;
+      renderTrackers();
+      setTimeout(()=>{
+        if(S.savings>=c.goal){goWin();}
+        else{S.busy=false;goEvent();}
+      },800);
+    });
+  },WASH_MS);
+}
+
+/* coin flies from the sink across into the side savings tin (measured live, so it
+   lands on the tin whatever the screen size / orientation) */
+function flyCoinToTin(coinSrc,onLand){
+  let finished=false;
+  const finish=()=>{if(finished)return;finished=true;if(coin&&coin.parentNode)coin.remove();if(onLand)onLand();};
+  let coin;
+  try{
+    const app=$('app');
+    const wR=$('kWorld').getBoundingClientRect();
+    const tR=$('tinAnchor').getBoundingClientRect();
+    const aR=app.getBoundingClientRect();
+    const sx=wR.left+wR.width*0.44-aR.left, sy=wR.top+wR.height*0.56-aR.top;
+    const ex=tR.left+tR.width*0.50-aR.left, ey=tR.top+tR.height*0.30-aR.top; // the tin's slot
+    coin=document.createElement('img');coin.className='flycoin2';coin.src=coinSrc;coin.alt='coin';
+    coin.style.left=sx+'px';coin.style.top=sy+'px';coin.style.transform='translate(-50%,-50%)';
+    app.append(coin);
+    const dx=ex-sx, dy=ey-sy;
+    const anim=coin.animate([
+      {transform:'translate(-50%,-50%) scale(.6) rotate(0deg)',opacity:0,offset:0},
+      {opacity:1,offset:.15},
+      {opacity:1,offset:.85},
+      {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.95) rotate(220deg)`,opacity:0,offset:1}
+    ],{duration:COIN_FLY_MS,easing:'cubic-bezier(.35,.05,.5,1)',fill:'forwards'});
+    anim.onfinish=finish;anim.oncancel=finish;
+    setTimeout(finish,COIN_FLY_MS+250); // safety net
+  }catch(e){ setTimeout(finish,COIN_FLY_MS); }
+}
+
+/* ===== EVENT (want or need) ===== */
+function goEvent(){
+  const c=cfg();
+  const sched=S.schedule[S.week];
+  const needScn=(sched&&sched.type==='need')?NEEDS[sched.key]:null;
+  const charityScene=needScn&&needScn.fixed; // non-uniform / charity day has its own scene
+  const ev=$('evWorld');
+  if(charityScene){
+    ev.style.backgroundImage='url("Charity_Day.webp")';
+    ev.classList.remove('dim');
+    $('evCharImg').style.display='none';
+  }else{
+    ev.style.backgroundImage=''; // fall back to CSS high-street
+    ev.classList.add('dim');
+    $('evCharImg').style.display='';
+    $('evCharImg').src=A(c.neutral);
+  }
+  renderTrackers();setWeekBadges();
+  $('evToast').classList.remove('show');
+  try{
+    if(needScn) showNeed(needScn);
+    else showWant();
+  }catch(err){ // never let an event error freeze the game — fall back to a safe want
+    showWant();
+  }
+  show('event');
+}
+
+function pickWant(){
+  const aff=WANTS.filter(w=>w.price<=S.savings);
+  if(!aff.length)return null;
+  let pool=aff.filter(w=>w.id!==S.lastWantId);if(!pool.length)pool=aff;
+  pool.sort((a,b)=>a.price-b.price);
+  // over half the time, reach for a pricier temptation (real jeopardy)
+  const band=(Math.random()<0.55)?pool.slice(Math.floor(pool.length*0.5)):pool;
+  return band[Math.floor(Math.random()*band.length)];
+}
+function showWant(){
+  const c=cfg();
+  const item=pickWant();
+  if(!item){ // nothing affordable — quiet week
+    $('evWantCard').style.display='none';$('evWantLabel').style.display='none';
+    $('evPrompt').textContent='Nothing catches your eye this week. Straight home to save!';
+    const act=$('evActions');act.innerHTML='';
+    act.append(mkBtn('Keep saving ➜','btn btn-good',()=>afterEvent()));
+    return;
+  }
+  S.lastWantId=item.id;S._curWant=item;
+  $('evWantCard').style.display='';$('evWantLabel').style.display='';
+  $('evWantImg').src=A(item.img);
+  $('evWantName').textContent=item.name;$('evWantPrice').textContent=money(item.price);
+  $('evPrompt').innerHTML=`Ooh! A <b>${item.name}</b> for <b>${money(item.price)}</b>. Treat yourself, or save your money for the goal?`;
+  const act=$('evActions');act.innerHTML='';
+  act.append(
+    mkBtn(`🤩 Treat myself (−${money(item.price)})`,'btn btn-warm',()=>buyWant(item)),
+    mkBtn('Save it 💷','btn btn-good',()=>{play('coins');flash('ev','Well done — you saved it!');setTimeout(afterEvent,650);})
+  );
+}
+function buyWant(item){
+  if(S.busy)return;S.busy=true;
+  S.savings-=item.price;S.wantsBought.push({name:item.name,price:item.price,img:item.img});
+  play('kaching');renderTrackers();
+  flash('ev',`You spent ${money(item.price)}. Your savings went down!`);
+  setTimeout(()=>{S.busy=false;afterEvent();},1100);
+}
+
+function showNeed(scn){
+  const c=cfg();
+  $('evWantCard').style.display='none';$('evWantLabel').style.display='none';
+  const act=$('evActions');act.innerHTML='';
+  if(scn.fixed){
+    $('evPrompt').innerHTML=`<b>${scn.title}</b> ${scn.prompt}`;
+    if(S.savings>=scn.price){
+      act.append(mkBtn(`Pay ${money(scn.price)}`,'btn btn-navy',()=>payNeed(scn.title,scn.price)));
+    }else{
+      flash('ev',"You didn't have £1 spare this time.");
+      act.append(mkBtn('Carry on ➜','btn btn-ghost',()=>afterEvent()));
+    }
+    return;
+  }
+  const opts=scn.options.filter(o=>o.price<=S.savings);
+  $('evPrompt').innerHTML=`<b>${scn.title}</b> ${scn.prompt}`;
+  if(!opts.length){
+    flash('ev','Luckily, you managed to avoid this cost this week.');
+    act.append(mkBtn('Carry on ➜','btn btn-ghost',()=>afterEvent()));
+    return;
+  }
+  opts.forEach(o=>{
+    const card=document.createElement('button');card.className='optcard';card.type='button';
+    const im=new Image();im.src=A(o.img);im.alt=o.name;
+    const nm=document.createElement('span');nm.className='on';nm.textContent=o.name;
+    const pr=document.createElement('span');pr.className='op';pr.textContent=money(o.price);
+    card.append(im,nm,pr);card.onclick=()=>payNeed(scn.title,o.price);act.append(card);
+  });
+}
+function payNeed(label,price){
+  if(S.busy)return;S.busy=true;
+  S.savings-=price;S.needsPaid.push({name:label,price});
+  play('kaching');renderTrackers();
+  flash('ev',`You had to pay ${money(price)}. That's a cost you couldn't avoid.`);
+  setTimeout(()=>{S.busy=false;afterEvent();},1150);
+}
+
+function afterEvent(){
+  if(S.week>=CAP){ goFail(); return; }
+  beginWeek();
+}
+
+/* ===== WIN ===== */
+function goWin(){
+  const c=cfg();
+  $('winBadge').textContent=c.name+' did it!';
+  $('winCharImg').src=A(c.excited);
+  $('winGoalImg').src=A(c.goalImg);
+  $('winGoalName').textContent=c.itemName;$('winGoalPrice').textContent=money(c.goal);
+  $('winGoalCard').classList.remove('claimed');
+  $('winPrompt').textContent=`It took ${c.name} ${S.week} weeks to save ${money(c.goal)}!`;
+  const star=$('winStar');star.src=A('Greyed_Star.webp');star.className='star grey enter';
+  show('win');
+  play('fanfare');
+  setTimeout(()=>{
+    $('winGoalCard').classList.add('claimed');play('kaching');
+    star.classList.remove('enter','grey');star.classList.add('lit','pop');star.src=A('Illuminated_Star.webp');
+    play('star');setTimeout(()=>star.classList.remove('pop'),320);
+  },650);
+}
+
+/* ===== FAIL (ran out of weeks) ===== */
+function goFail(){goReflect(false);}
+
+/* ===== REFLECTION ===== */
+function goReflect(won){
+  const c=cfg();
+  const totalNeed=S.needsPaid.reduce((s,n)=>s+n.price,0);
+  const totalWant=S.wantsBought.reduce((s,w)=>s+w.price,0);
+  const idealWeeks=Math.ceil((c.goal+totalNeed)/c.weekly);
+  const extra=Math.max(0,S.week-idealWeeks);
+
+  $('reflectChar').src=A(won?c.excited:c.dejected);
+  const bad=$('reflectBad'),need=$('reflectNeed'),ok=$('reflectOk'),fr=$('reflectFritter');
+  bad.style.display='none';need.style.display='none';ok.style.display='none';fr.innerHTML='';
+
+  if(won){
+    $('reflectTitle').textContent=`${c.name} reached the goal! 🎉`;
+    $('reflectWeeks').textContent=`${S.week} weeks`;
+    if(S.wantsBought.length){
+      bad.style.display='flex';
+      bad.textContent=`You gave in to ${S.wantsBought.length} treat${S.wantsBought.length>1?'s':''} (${money(totalWant)}) — that added ${extra} extra week${extra===1?'':'s'}!`;
+      S.wantsBought.forEach(w=>{const d=document.createElement('div');d.className='fi';const im=new Image();im.src=A(w.img);im.alt=w.name;im.title=w.name+' '+money(w.price);d.append(im);fr.append(d);});
+    }else{
+      ok.style.display='flex';
+      ok.textContent='You resisted every treat — brilliant willpower! You saved in the fastest time possible. 🌟';
+    }
+    if(S.needsPaid.length){
+      need.style.display='flex';
+      need.textContent=`You also had ${S.needsPaid.length} cost${S.needsPaid.length>1?'s':''} you couldn't avoid (${money(totalNeed)}) — that happens to everyone.`;
+    }
+    $('buildTag');
+  }else{
+    $('reflectTitle').textContent=`Oh no — ${c.name} ran out of weeks!`;
+    $('reflectWeeks').textContent=`${money(S.savings)} saved`;
+    play('aww');
+    if(S.wantsBought.length){
+      bad.style.display='flex';
+      bad.textContent=`You spent ${money(totalWant)} on ${S.wantsBought.length} treat${S.wantsBought.length>1?'s':''}. Save that next time and you'll reach your goal!`;
+      S.wantsBought.forEach(w=>{const d=document.createElement('div');d.className='fi';const im=new Image();im.src=A(w.img);im.alt=w.name;d.append(im);fr.append(d);});
+    }else{
+      bad.style.display='flex';
+      bad.textContent=`Some weeks life got in the way. Try again — you can do it!`;
+    }
+    if(S.needsPaid.length){
+      need.style.display='flex';
+      need.textContent=`${S.needsPaid.length} of your costs (${money(totalNeed)}) were things you couldn't avoid.`;
+    }
+  }
+
+  const bb=$('reflectBtns');bb.innerHTML='';
+  if(won&&S.round===1){
+    bb.append(mkBtn('Now play as Dev ➜','btn btn-primary',()=>{play('button');S.round=2;startRound('Dev');}));
+    bb.append(mkBtn('Start over','btn btn-ghost',()=>toTitle()));
+  }else if(!won){
+    bb.append(mkBtn('Try again','btn btn-primary',()=>{play('button');startRound(S.char);}));
+    if(S.round===1) bb.append(mkBtn('Skip to Dev ➜','btn btn-ghost',()=>{play('button');S.round=2;startRound('Dev');}));
+    else bb.append(mkBtn('Start over','btn btn-ghost',()=>toTitle()));
+  }else{
+    bb.append(mkBtn('Play again','btn btn-primary',()=>{play('button');S.round=1;startRound('Zia');}));
+    bb.append(mkBtn('Start over','btn btn-ghost',()=>toTitle()));
+  }
+  show('reflect');
+}
+
+/* ===== UTIL ===== */
+function mkBtn(label,cls,fn){const b=document.createElement('button');b.className=cls;b.innerHTML=label;b.onclick=fn;return b;}
+function flash(which,msg){const el=$(which==='ev'?'evToast':'kToast');el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2000);}
+function toTitle(){S.round=0;try{$('washVideo').pause();$('calVideo').pause();}catch(e){}show('title');}
+
+/* ===== WIRES ===== */
+$('startBtn').onclick=()=>{play('button');S.round=1;startRound('Zia');};
+$('hubGoBtn').onclick=()=>{play('button');beginWeek();};
+$('washBtn').onclick=washUp;
+$('calSkip').onclick=()=>{const v=$('calVideo');v.pause();goKitchen();};
+$('winGoBtn').onclick=()=>{play('button');goReflect(true);};
+$('resetBtn').onclick=()=>{play('button');toTitle();};
+$('muteBtn').onclick=()=>{S.muted=!S.muted;$('muteBtn').textContent=S.muted?'🔇':'🔊';};
+
+/* ===== BOOT ===== */
+$('hdrLogo').src=A('Tykeoons_Lite.webp');
+$('titleZia').src=A(CHAR.Zia.thinking);
+$('titleDev').src=A(CHAR.Dev.thinking);
+// If a composite title image (Title_Hero.webp) is present, use it in place of the two poses.
+(function(){const probe=new Image();probe.onload=()=>{$('titleHero').src=probe.src;$('titleHero').style.display='';$('titlePoses').style.display='none';};probe.onerror=()=>{};probe.src=A('Title_Hero.webp');})();
+loadSnd('coins','Coins.mp3');loadSnd('kaching','Kaching.mp3');loadSnd('correct','Correct.mp3');
+loadSnd('wrong','Wrong.mp3');loadSnd('button','Button_Press.mp3');loadSnd('star','Star_Sparkle.mp3');
+loadSnd('fanfare','Fanfare.mp3');loadSnd('aww','Aww.mp3');loadSnd('washing','Washing_Up.mp3');
+show('title');
+</script>
+</body>
+</html>
